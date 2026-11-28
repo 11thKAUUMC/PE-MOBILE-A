@@ -1,4 +1,9 @@
 import '../data/models/tmdb_movie_dto.dart';
+import '../core/session/auth_session_bridge.dart';
+import '../data/services/favorite_api_service.dart';
+import '../data/services/movie_record_api_service.dart';
+import '../screens/favorites_screen.dart';
+import '../screens/movie_search_screen.dart';
 import '../screens/movie_detail_loader.dart';
 import '../screens/login_screen.dart';
 import '../screens/edit_profile_screen.dart';
@@ -15,7 +20,9 @@ import 'package:provider/provider.dart';
 import '../models/movie.dart';
 import '../data/services/tmdb_movie_service.dart';
 import '../view_models/movie_home_view_model.dart';
-import '../view_models/movie_list_view_model.dart';
+import '../view_models/favorite_detail_view_model.dart';
+import '../view_models/favorites_view_model.dart';
+import '../view_models/paged_movies_view_model.dart';
 
 import 'package:go_router/go_router.dart';
 
@@ -79,7 +86,8 @@ class AppRouter {
               path: '/movies',
               builder: (context, state) => ChangeNotifierProvider(
                 create: (context) =>
-                    MovieListViewModel(context.read<TmdbMovieService>())
+                    PagedMoviesViewModel(context.read<TmdbMovieService>())
+                      ..loadGenres()
                       ..loadInitial(),
                 child: const MovieListScreen(),
               ),
@@ -88,6 +96,25 @@ class AppRouter {
               path: '/my',
               builder: (context, state) => const ProfileScreen(),
               routes: [
+                GoRoute(
+                  path: 'favorites',
+                  parentNavigatorKey: rootNavigatorKey,
+                  builder: (context, _) {
+                    final session = context.watch<AuthSessionBridge>();
+                    if (!session.guard.snapshot().ok) {
+                      return const SizedBox.shrink();
+                    }
+                    return ChangeNotifierProvider(
+                      key: session.routeKey,
+                      create: (context) => FavoritesViewModel(
+                        context.read<FavoriteApiService>(),
+                        context.read<TmdbMovieService>(),
+                        session.guard,
+                      )..refresh(),
+                      child: const FavoritesScreen(),
+                    );
+                  },
+                ),
                 GoRoute(
                   path: 'ratings',
                   parentNavigatorKey: rootNavigatorKey,
@@ -121,6 +148,16 @@ class AppRouter {
           ],
         ),
         GoRoute(
+          path: '/movies/search',
+          builder: (context, _) => ChangeNotifierProvider(
+            create: (context) => PagedMoviesViewModel(
+              context.read<TmdbMovieService>(),
+              search: true,
+            ),
+            child: const MovieSearchScreen(),
+          ),
+        ),
+        GoRoute(
           path: '/movies/:movieId',
           builder: (context, state) {
             final movieId = int.tryParse(state.pathParameters['movieId'] ?? '');
@@ -131,17 +168,29 @@ class AppRouter {
                 body: const Center(child: Text('영화 ID가 올바르지 않습니다.')),
               );
             }
-            final extra = state.extra;
-            if (extra is TmdbMovieDto && extra.id == movieId) {
-              return MovieDetailScreen(
+            final session = context.watch<AuthSessionBridge>();
+            if (!session.guard.snapshot().ok) return const SizedBox.shrink();
+            final detail = switch (state.extra) {
+              TmdbMovieDto movie when movie.id == movieId => MovieDetailScreen(
                 movieId: movieId,
-                movie: extra.toMovie(const []),
-              );
-            }
-            if (extra is Movie && extra.id == movieId) {
-              return MovieDetailScreen(movieId: movieId, movie: extra);
-            }
-            return MovieDetailLoader(key: ValueKey(movieId), movieId: movieId);
+                movie: movie.toMovie(const []),
+              ),
+              Movie movie when movie.id == movieId => MovieDetailScreen(
+                movieId: movieId,
+                movie: movie,
+              ),
+              _ => MovieDetailLoader(key: ValueKey(movieId), movieId: movieId),
+            };
+            return ChangeNotifierProvider(
+              key: ValueKey((session.routeKey.value, movieId)),
+              create: (context) => FavoriteDetailViewModel(
+                movieId,
+                context.read<FavoriteApiService>(),
+                context.read<MovieRecordApiService>(),
+                session.guard,
+              )..load(),
+              child: detail,
+            );
           },
         ),
       ],

@@ -10,7 +10,8 @@ class AuthInterceptor extends Interceptor {
   final ({String? token, int version}) Function() session;
   final Future<void> Function(int version) onExpired;
   static const _versionKey = 'movieLogSessionVersion';
-  static final _ratingPath = RegExp(r'^/v7/ratings/[1-9][0-9]*$');
+  static final _ratingPath = RegExp(r'^/v8/ratings/[1-9][0-9]*$');
+  static final _favoritePath = RegExp(r'^/v8/favorites/[1-9][0-9]*$');
 
   @override
   void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
@@ -21,8 +22,11 @@ class AuthInterceptor extends Interceptor {
     final uri = options.uri;
     final method = options.method;
     final protectedPath = switch (uri.path) {
-      '/v7/members/me' => method == 'GET' || method == 'PATCH',
-      '/v7/ratings' => method == 'POST',
+      '/v8/members/me' => method == 'GET' || method == 'PATCH',
+      '/v8/ratings' || '/v8/movie-records' => method == 'POST',
+      '/v8/favorites' => method == 'GET' || method == 'POST',
+      _ when _favoritePath.hasMatch(uri.path) =>
+        method == 'GET' || method == 'DELETE',
       _ =>
         _ratingPath.hasMatch(uri.path) &&
             (method == 'PATCH' || method == 'DELETE'),

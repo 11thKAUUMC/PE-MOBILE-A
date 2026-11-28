@@ -1,118 +1,71 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
-import '../view_models/movie_list_view_model.dart';
-import '../widgets/movie_grid.dart';
+import '../theme/week06_style.dart';
+import '../theme/week09_style.dart';
+import '../view_models/load_phase.dart';
+import '../view_models/paged_movies_view_model.dart';
+import '../widgets/movie_archive_state.dart';
 import '../widgets/movie_list_loading.dart';
-import '../widgets/movie_list_empty.dart';
-import '../widgets/movie_list_error.dart';
-import '../theme/app_colors.dart';
+import '../widgets/paged_movie_list.dart';
 
 class MovieListScreen extends StatefulWidget {
   const MovieListScreen({super.key});
+
   @override
   State<MovieListScreen> createState() => _MovieListScreenState();
 }
 
 class _MovieListScreenState extends State<MovieListScreen> {
-  int _shownError = 0;
-  bool _dialogOpen = false;
-  String _search = '';
-  bool _searchOpen = false;
+  final _scroll = ScrollController();
+  bool _automatic = false;
 
-  Widget _genreChip(String name, bool selected, VoidCallback? onTap) =>
-      ChoiceChip(
-        label: Text(name),
-        selected: selected,
-        showCheckmark: false,
-        labelStyle: TextStyle(
-          color: selected ? AppColors.white : AppColors.black,
-          fontSize: 12,
-        ),
-        selectedColor: AppColors.violet,
-        backgroundColor: const Color(0xFFF0EDF4),
-        side: BorderSide.none,
-        shape: const StadiumBorder(),
-        onSelected: onTap == null ? null : (_) => onTap(),
-      );
-  void _scheduleError(MovieListViewModel vm) {
-    if (vm.errorVersion <= _shownError || _dialogOpen) return;
-    _shownError = vm.errorVersion;
-    if (vm.movies.isEmpty) return;
-    _dialogOpen = true;
-    WidgetsBinding.instance.addPostFrameCallback((_) async {
-      if (!mounted) return;
-      final retry = await showDialog<bool>(
-        context: context,
-        builder: (context) => Dialog(
-          backgroundColor: AppColors.white,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(28),
-          ),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 340),
-            child: Padding(
-              padding: const EdgeInsets.all(24),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const CircleAvatar(
-                    backgroundColor: AppColors.genreChip,
-                    foregroundColor: AppColors.violet,
-                    radius: 25,
-                    child: Icon(Icons.restart_alt),
-                  ),
-                  const SizedBox(height: 16),
-                  const Text(
-                    '영화를 불러오지 못했어요',
-                    style: TextStyle(fontSize: 19, fontWeight: FontWeight.w800),
-                  ),
-                  const SizedBox(height: 10),
-                  const Text(
-                    '네트워크 상태를 확인하고\n다시 시도해 주세요.',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(color: AppColors.gray),
-                  ),
-                  const SizedBox(height: 24),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: FilledButton.tonal(
-                          style: FilledButton.styleFrom(
-                            backgroundColor: const Color(0xFFF3EEFA),
-                            foregroundColor: AppColors.violet,
-                          ),
-                          onPressed: () => Navigator.pop(context, false),
-                          child: const Text('취소'),
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: FilledButton(
-                          onPressed: () => Navigator.pop(context, true),
-                          child: const Text('다시 시도'),
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      );
-      _dialogOpen = false;
-      if (mounted && retry == true) await vm.retry();
-    });
+  @override
+  void initState() {
+    super.initState();
+    _scroll.addListener(_nearEnd);
   }
 
-  Future<void> _selectGenres(MovieListViewModel vm) async {
+  void _nearEnd() {
+    if (!_automatic ||
+        !_scroll.hasClients ||
+        !_scroll.position.hasContentDimensions ||
+        _scroll.position.extentAfter > 400) {
+      return;
+    }
+    final model = context.read<PagedMoviesViewModel>();
+    if (!model.loadMoreError) model.loadNextPage();
+  }
+
+  @override
+  void dispose() {
+    _scroll.removeListener(_nearEnd);
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  Widget _genre(String name, bool selected, VoidCallback onTap) => TextButton(
+    onPressed: onTap,
+    style: TextButton.styleFrom(
+      foregroundColor: selected ? Week09Style.accent : Week06Style.muted,
+      minimumSize: const Size(0, 48),
+      padding: const EdgeInsets.only(right: 34),
+      textStyle: Week06Style.text(
+        14,
+        weight: selected ? FontWeight.w700 : FontWeight.w400,
+      ),
+    ),
+    child: Text(name),
+  );
+
+  Future<void> _selectGenres(PagedMoviesViewModel vm) async {
     final draft = vm.selectedGenreIds.toSet();
     final result = await showModalBottomSheet<List<int>>(
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
-      backgroundColor: AppColors.warmWhite,
+      backgroundColor: Week09Style.background,
       builder: (context) => StatefulBuilder(
         builder: (context, setSheetState) => SafeArea(
           top: false,
@@ -130,7 +83,7 @@ class _MovieListScreenState extends State<MovieListScreen> {
                   const SizedBox(height: 4),
                   const Text(
                     '여러 장르를 선택할 수 있어요',
-                    style: TextStyle(color: AppColors.gray),
+                    style: TextStyle(color: Week06Style.muted),
                   ),
                   const SizedBox(height: 12),
                   Expanded(
@@ -171,135 +124,119 @@ class _MovieListScreenState extends State<MovieListScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => Consumer<MovieListViewModel>(
-    builder: (context, vm, child) {
-      _scheduleError(vm);
-      return Scaffold(
-        appBar: AppBar(
-          centerTitle: false,
-          title: _searchOpen
-              ? TextField(
-                  autofocus: true,
-                  onChanged: (value) => setState(() => _search = value.trim()),
-                  decoration: const InputDecoration(
-                    hintText: '현재 목록에서 영화 찾기',
-                    border: InputBorder.none,
-                  ),
-                )
-              : const Text(
-                  '영화',
-                  style: TextStyle(
-                    color: AppColors.violet,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-          actions: [
-            IconButton(
-              tooltip: _searchOpen ? '검색 닫기' : '검색',
-              onPressed: () => setState(() {
-                _searchOpen = !_searchOpen;
-                if (!_searchOpen) _search = '';
-              }),
-              icon: Icon(
-                _searchOpen ? Icons.close : Icons.search,
-                color: AppColors.violet,
+  Widget build(BuildContext context) {
+    final model = context.watch<PagedMoviesViewModel>();
+    if (_automatic && model.phase == LoadPhase.success) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _nearEnd();
+      });
+    }
+    final genres = [
+      for (final id in {18, 10749, ...model.selectedGenreIds})
+        for (final genre in model.genres)
+          if (genre.id == id) genre,
+    ];
+    void refresh() {
+      model.loadGenres();
+      model.loadInitial();
+    }
+
+    return Scaffold(
+      backgroundColor: Week09Style.background,
+      appBar: Week09Style.appBar(
+        '영화',
+        actions: [
+          PopupMenuButton<String>(
+            tooltip: '영화 목록 옵션',
+            icon: const Icon(Icons.more_horiz, color: Week06Style.muted),
+            onSelected: (action) {
+              switch (action) {
+                case 'mode':
+                  setState(() => _automatic = !_automatic);
+                case 'genres':
+                  _selectGenres(model);
+                case 'refresh':
+                  refresh();
+              }
+            },
+            itemBuilder: (_) => [
+              PopupMenuItem(
+                value: 'mode',
+                child: Text(_automatic ? '더 보기 버튼' : '무한 스크롤'),
               ),
-            ),
-          ],
+              PopupMenuItem(
+                value: 'genres',
+                enabled: model.genres.isNotEmpty,
+                child: const Text('장르 다중 선택'),
+              ),
+              const PopupMenuItem(value: 'refresh', child: Text('새로고침')),
+            ],
+          ),
+        ],
+      ),
+      body: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: Week09Style.pagePadding,
         ),
-        body: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Align(
-                alignment: Alignment.centerRight,
-                child: IconButton(
-                  tooltip: '장르 다중 선택',
-                  onPressed: vm.busy || vm.genres.isEmpty
-                      ? null
-                      : () => _selectGenres(vm),
-                  icon: const Icon(Icons.filter_list, color: AppColors.violet),
-                ),
-              ),
-              SizedBox(
-                height: 40,
-                child: ListView(
-                  scrollDirection: Axis.horizontal,
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.only(right: 8),
-                      child: _genreChip(
-                        '전체',
-                        vm.selectedGenreIds.isEmpty,
-                        vm.busy ? null : () => vm.selectGenres(const []),
-                      ),
-                    ),
-                    for (final genre in vm.genres)
-                      Padding(
-                        padding: const EdgeInsets.only(right: 8),
-                        child: _genreChip(
-                          genre.name,
-                          vm.selectedGenreIds.contains(genre.id),
-                          vm.busy ? null : () => vm.selectGenres([genre.id]),
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-              Row(
+        child: Column(
+          children: [
+            SizedBox(
+              height: 84,
+              child: Row(
                 children: [
-                  Text(
-                    '영화 ${vm.movies.length}개 · 최대 30개',
-                    style: const TextStyle(color: AppColors.gray, fontSize: 12),
+                  Expanded(
+                    child: ListView(
+                      scrollDirection: Axis.horizontal,
+                      children: [
+                        _genre(
+                          '전체',
+                          model.selectedGenreIds.isEmpty,
+                          () => model.selectGenres(const []),
+                        ),
+                        for (final genre in genres)
+                          _genre(
+                            genre.name,
+                            model.selectedGenreIds.contains(genre.id),
+                            () => model.selectGenres([genre.id]),
+                          ),
+                      ],
+                    ),
                   ),
-                  const Spacer(),
-                  IconButton(
-                    tooltip: '새로고침',
-                    visualDensity: VisualDensity.compact,
-                    iconSize: 18,
-                    onPressed: vm.busy ? null : vm.refresh,
-                    icon: const Icon(Icons.refresh, color: AppColors.violet),
+                  TextButton(
+                    onPressed: () => context.push('/movies/search'),
+                    style: TextButton.styleFrom(
+                      foregroundColor: Week09Style.accent,
+                      textStyle: Week06Style.text(13, weight: FontWeight.w700),
+                    ),
+                    child: const Text('검색'),
                   ),
                 ],
               ),
-              if (vm.refreshing) const LinearProgressIndicator(),
-              Expanded(
-                child: switch (vm.status) {
-                  MovieLoadStatus.idle ||
-                  MovieLoadStatus.loading => const MovieListLoading(),
-                  MovieLoadStatus.error => MovieListError(onRetry: vm.retry),
-                  MovieLoadStatus.empty ||
-                  MovieLoadStatus.success => RefreshIndicator(
-                    onRefresh: vm.refresh,
-                    notificationPredicate: (_) => !vm.busy,
-                    child:
-                        !vm.movies.any(
-                          (m) => m.title.toLowerCase().contains(
-                            _search.toLowerCase(),
-                          ),
-                        )
-                        ? const MovieListEmpty()
-                        : MovieGrid(
-                            tmdbById: {
-                              for (final movie in vm.movies) movie.id: movie,
-                            },
-                            movies: vm.movies
-                                .where(
-                                  (m) => m.title.toLowerCase().contains(
-                                    _search.toLowerCase(),
-                                  ),
-                                )
-                                .map((m) => m.toMovie(vm.genres))
-                                .toList(),
-                          ),
+            ),
+            const SizedBox(height: 7),
+            Expanded(
+              child: switch (model.phase) {
+                LoadPhase.idle || LoadPhase.loading => const MovieListLoading(),
+                LoadPhase.empty => const MovieArchiveState(
+                  message: '조건에 맞는 영화가 없습니다.',
+                ),
+                LoadPhase.error => MovieArchiveState(
+                  message: '영화를 불러오지 못했습니다.',
+                  onRetry: refresh,
+                ),
+                LoadPhase.success => RefreshIndicator(
+                  onRefresh: model.loadInitial,
+                  child: PagedMovieList(
+                    model: model,
+                    controller: _scroll,
+                    automatic: _automatic,
                   ),
-                },
-              ),
-            ],
-          ),
+                ),
+              },
+            ),
+          ],
         ),
-      );
-    },
-  );
+      ),
+    );
+  }
 }

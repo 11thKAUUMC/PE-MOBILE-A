@@ -8,10 +8,12 @@ class MovieRatingInput extends StatelessWidget {
     super.key,
     required this.rating,
     required this.onChanged,
+    this.color = AppColors.violet,
   });
 
   final double rating;
   final ValueChanged<double> onChanged;
+  final Color color;
 
   @override
   Widget build(BuildContext context) {
@@ -21,9 +23,9 @@ class MovieRatingInput extends StatelessWidget {
       itemCount: 5,
       itemSize: 36,
       ratingWidget: RatingWidget(
-        full: const Icon(Icons.star, color: AppColors.violet),
-        half: const Icon(Icons.star_half, color: AppColors.violet),
-        empty: const Icon(Icons.star_border, color: AppColors.violet),
+        full: Icon(Icons.star, color: color),
+        half: Icon(Icons.star_half, color: color),
+        empty: Icon(Icons.star_border, color: color),
       ),
       onRatingUpdate: onChanged,
     );

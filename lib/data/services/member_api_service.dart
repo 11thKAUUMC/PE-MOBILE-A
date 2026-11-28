@@ -8,13 +8,13 @@ class MemberApiService {
   final Dio _dio;
 
   Future<MemberInfo> fetchMe() => movieLogRequest(() async {
-    return _parse(await _dio.get('/v7/members/me'));
+    return _parse(await _dio.get('/v8/members/me'));
   });
 
   Future<MemberInfo> updateNickname(String nickname) =>
       movieLogRequest(() async {
         return _parse(
-          await _dio.patch('/v7/members/me', data: {'nickname': nickname}),
+          await _dio.patch('/v8/members/me', data: {'nickname': nickname}),
         );
       });
 

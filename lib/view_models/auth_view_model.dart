@@ -30,6 +30,7 @@ class AuthViewModel extends ChangeNotifier {
   String? restoreError;
   bool sessionExpired = false;
   String? _token;
+  String? sessionEmail;
   int _version = 0;
   bool _disposed = false;
   bool _clearing = false;
@@ -70,6 +71,7 @@ class AuthViewModel extends ChangeNotifier {
         final verified = await _memberApi.fetchMe();
         if (!_current(version)) return;
         member = verified;
+        sessionEmail = verified.email;
         memberStatus = MemberLoadStatus.success;
         status = AuthStatus.signedIn;
       }
@@ -107,6 +109,7 @@ class AuthViewModel extends ChangeNotifier {
         await _storage.write(token);
         if (!_current(version)) return false;
         _token = token;
+        sessionEmail = request.email;
         status = AuthStatus.signedIn;
         notifyListeners();
         return true;
@@ -164,6 +167,7 @@ class AuthViewModel extends ChangeNotifier {
     final version = ++_version;
     _token = null;
     member = null;
+    sessionEmail = null;
     memberStatus = MemberLoadStatus.idle;
     loginError = null;
     restoreError = null;

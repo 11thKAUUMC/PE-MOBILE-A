@@ -5,8 +5,11 @@ import 'package:provider/provider.dart';
 import 'core/network/auth_interceptor.dart';
 import 'core/network/movie_log_client.dart';
 import 'core/network/tmdb_client.dart';
+import 'core/session/auth_session_bridge.dart';
 import 'data/services/auth_api_service.dart';
+import 'data/services/favorite_api_service.dart';
 import 'data/services/member_api_service.dart';
+import 'data/services/movie_record_api_service.dart';
 import 'data/services/rating_api_service.dart';
 import 'data/services/sign_up_service.dart';
 import 'data/services/tmdb_movie_service.dart';
@@ -67,9 +70,12 @@ class _MovieLogAppState extends State<MovieLogApp> {
     providers: [
       ChangeNotifierProvider.value(value: _auth),
       ChangeNotifierProvider.value(value: _ratings),
+      ChangeNotifierProvider(create: (_) => AuthSessionBridge(_auth)),
       Provider.value(value: _memberApi),
       Provider(create: (_) => SignUpService(_publicClient)),
       Provider(create: (_) => TmdbMovieService(_tmdbClient)),
+      Provider(create: (_) => FavoriteApiService(_protectedClient)),
+      Provider(create: (_) => MovieRecordApiService(_protectedClient)),
     ],
     child: MaterialApp.router(
       debugShowCheckedModeBanner: false,

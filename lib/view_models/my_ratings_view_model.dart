@@ -1,11 +1,13 @@
 import 'package:flutter/foundation.dart';
 
 import '../data/models/common_response.dart';
+import '../data/models/movie_record.dart';
 import '../data/models/rating_dto.dart';
 import '../data/models/rating_request.dart';
 import '../data/models/rating_with_movie.dart';
 import '../data/models/tmdb_movie_dto.dart';
 import '../data/services/rating_api_service.dart';
+import '../data/services/movie_record_api_service.dart';
 import 'auth_view_model.dart';
 
 class MyRatingsViewModel extends ChangeNotifier {
@@ -49,10 +51,29 @@ class MyRatingsViewModel extends ChangeNotifier {
         final rating = await _service.createRating(
           CreateRatingRequest(movieId: movie.id, input: input),
         );
-        if (!_auth.isSignedIn(version)) return;
-        _moviesById[movie.id] = movie;
-        _ratings[rating.ratingId] = rating;
+        _rememberRating(version, movie, rating);
       });
+
+  Future<void> createMovieRecord(
+    MovieRecordApiService records,
+    TmdbMovieDto movie,
+    RatingInput input, {
+    required bool addToFavorites,
+  }) => _write((version) async {
+    final record = await records.create(
+      MovieRecordRequest(
+        rating: CreateRatingRequest(movieId: movie.id, input: input),
+        addToFavorites: addToFavorites,
+      ),
+    );
+    _rememberRating(version, movie, record.rating);
+  });
+
+  void _rememberRating(int version, TmdbMovieDto movie, RatingDto rating) {
+    if (!_auth.isSignedIn(version)) return;
+    _moviesById[movie.id] = movie;
+    _ratings[rating.ratingId] = rating;
+  }
 
   Future<void> updateRating(int ratingId, RatingInput input) =>
       _write((version) async {

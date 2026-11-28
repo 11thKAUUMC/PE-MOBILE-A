@@ -46,7 +46,7 @@ class _MyRatingsScreenState extends State<MyRatingsScreen> {
       builder: (_) => RatingDialog(
         initialScore: rating.score,
         initialComment: rating.comment,
-        onSubmit: (input) => vm.updateRating(rating.ratingId, input),
+        onSubmit: (input, _) => vm.updateRating(rating.ratingId, input),
         onError: (message) {
           if (auth.isSignedIn(version)) _notice(message);
         },
