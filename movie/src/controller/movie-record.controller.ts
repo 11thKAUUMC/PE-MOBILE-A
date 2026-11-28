@@ -1,19 +1,20 @@
 import { Body, Controller, Post, UseGuards } from '@nestjs/common';
-import { ApiBody, ApiOperation } from '@nestjs/swagger';
+import { ApiBody, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { LoginMember } from '../decorator/login-member.decorator';
 import { CreateMovieRecordDto } from '../dto/create-movie-record.dto';
 import { AuthGuard } from '../guard/auth.guard';
 import { MovieRecordService } from '../service/movie-record.service';
 
 import {
-  ApiMemberEndpoints,
-  ApiWeek8Errors,
-  ApiWeek8Success,
+  ApiAuthenticated,
+  ApiErrors,
+  ApiSuccess,
   favoriteExample,
   movieIdSchema,
-} from '../swagger/week8.swagger';
+} from '../swagger/swagger-responses';
 
-@ApiMemberEndpoints('영화 기록')
+@ApiTags('영화 기록')
+@ApiAuthenticated()
 @Controller('movie-records')
 @UseGuards(AuthGuard)
 export class MovieRecordController {
@@ -42,7 +43,7 @@ export class MovieRecordController {
       },
     },
   })
-  @ApiWeek8Success(201, '영화 기록을 저장했습니다.', {
+  @ApiSuccess(201, '영화 기록을 저장했습니다.', {
     rating: {
       ratingId: 1,
       movieId: 550,
@@ -53,9 +54,9 @@ export class MovieRecordController {
     },
     favorite: favoriteExample,
   })
-  @ApiWeek8Errors(400, '요청 형식 오류', 'invalid')
-  @ApiWeek8Errors(404, '회원 없음', 'memberMissing')
-  @ApiWeek8Errors(
+  @ApiErrors(400, '요청 형식 오류', 'invalid')
+  @ApiErrors(404, '회원 없음', 'memberMissing')
+  @ApiErrors(
     409,
     '평점 또는 즐겨찾기 중복',
     'ratingDuplicate',
