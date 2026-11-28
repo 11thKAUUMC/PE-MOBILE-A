@@ -85,7 +85,7 @@ void main() {
       ..httpClientAdapter = _Adapter((options) {
         requests.add(options);
         expect(options.headers['Authorization'], isNull);
-        if (options.path == '/v7/auth/login') {
+        if (options.path == '/v8/auth/login') {
           return loginStatus == 200
               ? reply(200, 'COMMON200', {
                   'nickname': '스터디',
@@ -199,7 +199,7 @@ void main() {
       initial: 'fixture-token',
       protected: (request) {
         expect(request.headers['Authorization'], 'Bearer fixture-token');
-        if (request.path == '/v7/members/me') {
+        if (request.path == '/v8/members/me') {
           return reply(200, 'COMMON200', member);
         }
         if (request.method == 'PATCH') return reply(403, 'RATING403_1');
@@ -271,10 +271,10 @@ void main() {
       initial: 'fixture-token',
       protected: (request) {
         return switch (request.path) {
-          '/v7/members/me' when request.uri.host == 'workbook.devnoco.com' =>
+          '/v8/members/me' when request.uri.host == 'workbook.devnoco.com' =>
             reply(200, 'COMMON200', member),
-          '/v7/ratings' => reply(201, 'COMMON201', missingMovieRating),
-          '/v7/ratings/1' => reply(200, 'COMMON200', {
+          '/v8/ratings' => reply(201, 'COMMON201', missingMovieRating),
+          '/v8/ratings/1' => reply(200, 'COMMON200', {
             ...missingMovieRating,
             'score': 5,
             'comment': null,
@@ -285,8 +285,8 @@ void main() {
     );
     await auth.restoreSession();
     await ratings.fetchPublicRatings(5);
-    await protectedClient.get('/v7/members/5/ratings');
-    await protectedClient.get('https://example.com/v7/members/me');
+    await protectedClient.get('/v8/members/5/ratings');
+    await protectedClient.get('https://example.com/v8/members/me');
     await list.createRating(
       const TmdbMovieDto(id: 550, title: '파이트 클럽'),
       RatingInput(score: 4),
