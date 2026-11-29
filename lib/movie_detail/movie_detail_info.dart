@@ -4,6 +4,7 @@ import 'package:flutter_rating_bar/flutter_rating_bar.dart';
 import '../data/models/tmdb_movie_dto.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_text_styles.dart';
+import '../widgets/favorite_button.dart';
 
 class MovieDetailInfo extends StatelessWidget {
   const MovieDetailInfo({super.key, required this.movie});
@@ -12,21 +13,33 @@ class MovieDetailInfo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final meta = [
-      ?movie.releaseYear,
-      'TMDB #${movie.id}',
-    ].join(' • ');
+    final meta = [?movie.releaseYear, 'TMDB #${movie.id}'].join(' • ');
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(24, 24, 24, 20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(movie.title, style: AppTextStyles.titleLarge),
-          const SizedBox(height: 6),
-          Text(
-            meta,
-            style: AppTextStyles.bodySmall.copyWith(color: AppColors.darkGray),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(movie.title, style: AppTextStyles.titleLarge),
+                    const SizedBox(height: 6),
+                    Text(
+                      meta,
+                      style: AppTextStyles.bodySmall.copyWith(
+                        color: AppColors.darkGray,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const FavoriteButton(),
+            ],
           ),
           const SizedBox(height: 12),
           Row(

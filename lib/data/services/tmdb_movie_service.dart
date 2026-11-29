@@ -31,9 +31,7 @@ class TmdbMovieService {
       '/movie/popular',
       queryParameters: {'language': 'ko-KR', 'page': page},
     );
-    return TmdbMoviePageDto.fromJson(
-      response.data as Map<String, dynamic>,
-    );
+    return TmdbMoviePageDto.fromJson(response.data as Map<String, dynamic>);
   }
 
   Future<TmdbMoviePageDto> discoverMovies({
@@ -52,9 +50,23 @@ class TmdbMovieService {
           'with_genres': withGenres,
       },
     );
-    return TmdbMoviePageDto.fromJson(
-      response.data as Map<String, dynamic>,
+    return TmdbMoviePageDto.fromJson(response.data as Map<String, dynamic>);
+  }
+
+  Future<TmdbMoviePageDto> searchMovies({
+    required int page,
+    required String query,
+  }) async {
+    final response = await _dio.get(
+      '/search/movie',
+      queryParameters: {
+        'query': query,
+        'page': page,
+        'language': 'ko-KR',
+        'include_adult': false,
+      },
     );
+    return TmdbMoviePageDto.fromJson(response.data as Map<String, dynamic>);
   }
 
   Future<List<TmdbGenreDto>> fetchGenres() async {

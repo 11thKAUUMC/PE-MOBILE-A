@@ -3,20 +3,18 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 
 import 'package:movielog/data/services/tmdb_movie_service.dart';
-import 'package:movielog/movies/movie_grid.dart';
+import 'package:movielog/widgets/movie_result_card.dart';
 import 'package:movielog/movies/movie_list_empty.dart';
 import 'package:movielog/movies/movie_list_error.dart';
 import 'package:movielog/movies/movie_list_loading.dart';
 import 'package:movielog/movies/movie_list_screen.dart';
 import 'package:movielog/theme/app_theme.dart';
 import 'package:movielog/view_models/movie_list_view_model.dart';
+import 'package:movielog/view_models/paged_movies_view_model.dart';
 
 import 'support/fake_tmdb_movie_service.dart';
 
-Future<void> _pumpScreen(
-  WidgetTester tester,
-  FakeTmdbLoadMode mode,
-) async {
+Future<void> _pumpScreen(WidgetTester tester, FakeTmdbLoadMode mode) async {
   tester.view.physicalSize = const Size(390, 844);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
@@ -30,11 +28,11 @@ Future<void> _pumpScreen(
         ChangeNotifierProvider(
           create: (_) => MovieListViewModel(service)..loadInitial(),
         ),
+        ChangeNotifierProvider(
+          create: (_) => PagedMoviesViewModel(tmdbApi: service)..loadInitial(),
+        ),
       ],
-      child: MaterialApp(
-        theme: AppTheme.light,
-        home: const MovieListScreen(),
-      ),
+      child: MaterialApp(theme: AppTheme.light, home: const MovieListScreen()),
     ),
   );
 }
@@ -44,11 +42,11 @@ void main() {
     await _pumpScreen(tester, FakeTmdbLoadMode.success);
 
     expect(find.byType(MovieListLoading), findsOneWidget);
-    expect(find.byType(MovieGrid), findsNothing);
+    expect(find.byType(MovieResultCard), findsNothing);
 
     await tester.pumpAndSettle();
     expect(find.byType(MovieListLoading), findsNothing);
-    expect(find.byType(MovieGrid), findsOneWidget);
+    expect(find.byType(MovieResultCard), findsWidgets);
     expect(find.text('별빛 아래 우리'), findsOneWidget);
   });
 
@@ -76,6 +74,6 @@ void main() {
 
     await tester.pumpAndSettle();
     expect(find.byType(MovieListError), findsNothing);
-    expect(find.byType(MovieGrid), findsOneWidget);
+    expect(find.byType(MovieResultCard), findsWidgets);
   });
 }

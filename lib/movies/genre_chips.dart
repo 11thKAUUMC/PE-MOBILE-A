@@ -42,15 +42,15 @@ class GenreChips extends StatelessWidget {
             label: Text(item.name),
             selected: isSelected,
             showCheckmark: false,
-            selectedColor: AppColors.violet,
+            backgroundColor: Colors.transparent,
+            selectedColor: Colors.transparent,
+            side: BorderSide.none,
             labelStyle: TextStyle(
               fontSize: 14,
-              fontWeight: FontWeight.w600,
-              color: isSelected ? AppColors.white : AppColors.violet,
+              fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+              color: isSelected ? AppColors.violet : AppColors.gray,
             ),
-            onSelected: !enabled
-                ? null
-                : (_) => onSelected(item.id),
+            onSelected: !enabled ? null : (_) => onSelected(item.id),
           );
         },
       ),

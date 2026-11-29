@@ -9,14 +9,20 @@ import 'package:shared_preferences_platform_interface/shared_preferences_async_p
 import 'package:movielog/core/storage/token_storage.dart';
 import 'package:movielog/data/models/common_response.dart';
 import 'package:movielog/data/models/create_member_request.dart';
+import 'package:movielog/data/models/favorite_check_dto.dart';
+import 'package:movielog/data/models/favorite_response_dto.dart';
 import 'package:movielog/data/models/member_info.dart';
+import 'package:movielog/data/models/movie_record.dart';
 import 'package:movielog/data/models/rating_dto.dart';
 import 'package:movielog/data/models/rating_request.dart';
 import 'package:movielog/data/models/sign_up_models.dart';
+import 'package:movielog/data/services/favorite_api_service.dart';
 import 'package:movielog/data/services/member_api_service.dart';
+import 'package:movielog/data/services/movie_record_api_service.dart';
 import 'package:movielog/data/services/rating_api_service.dart';
 import 'package:movielog/data/services/sign_up_service.dart';
 import 'package:movielog/movie_log_app.dart';
+import 'package:movielog/widgets/movie_result_card.dart';
 import 'package:movielog/router/app_router.dart';
 import 'package:movielog/widgets/movie_rating_input.dart';
 
@@ -77,6 +83,52 @@ class _FakeMemberApiService extends MemberApiService {
   }
 }
 
+class _FakeFavoriteApiService extends FavoriteApiService {
+  _FakeFavoriteApiService() : super(Dio());
+
+  bool favorite = false;
+
+  @override
+  Future<FavoriteCheckDto> checkFavorite({required int movieId}) async {
+    return FavoriteCheckDto(movieId: movieId, isFavorite: favorite);
+  }
+
+  @override
+  Future<FavoriteResponseDto> addFavorite({required int movieId}) async {
+    favorite = true;
+    return FavoriteResponseDto(
+      favoriteId: 1,
+      movieId: movieId,
+      createdAt: DateTime(2026, 11, 29),
+    );
+  }
+
+  @override
+  Future<void> deleteFavorite({required int movieId}) async {
+    favorite = false;
+  }
+
+  @override
+  Future<List<FavoriteResponseDto>> fetchMyFavorites() async => const [];
+}
+
+class _FakeMovieRecordApiService extends MovieRecordApiService {
+  _FakeMovieRecordApiService() : super(Dio());
+
+  @override
+  Future<MovieRecordResult> create(CreateMovieRecordRequest request) async {
+    return MovieRecordResult(
+      rating: RatingDto(
+        ratingId: 1,
+        movieId: request.movieId,
+        score: request.score,
+        comment: request.comment,
+        createdAt: DateTime(2026, 11, 22),
+      ),
+    );
+  }
+}
+
 class _FakeRatingApiService extends RatingApiService {
   _FakeRatingApiService() : super(Dio(), Dio());
 
@@ -113,10 +165,7 @@ class _FakeRatingApiService extends RatingApiService {
   Future<void> deleteRating(int ratingId) async {}
 }
 
-Future<void> _pumpSignedInApp(
-  WidgetTester tester, {
-  String? goTo,
-}) async {
+Future<void> _pumpSignedInApp(WidgetTester tester, {String? goTo}) async {
   tester.view.physicalSize = const Size(390, 844);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
@@ -130,6 +179,8 @@ Future<void> _pumpSignedInApp(
       signUpService: _FakeSignUpService(),
       ratingApiService: _FakeRatingApiService(),
       memberApiService: _FakeMemberApiService(),
+      favoriteApiService: _FakeFavoriteApiService(),
+      movieRecordApiService: _FakeMovieRecordApiService(),
       tokenStorage: storage,
     ),
   );
@@ -151,6 +202,8 @@ Future<void> _pumpSignedOutApp(WidgetTester tester, {String? goTo}) async {
       signUpService: _FakeSignUpService(),
       ratingApiService: _FakeRatingApiService(),
       memberApiService: _FakeMemberApiService(),
+      favoriteApiService: _FakeFavoriteApiService(),
+      movieRecordApiService: _FakeMovieRecordApiService(),
       tokenStorage: InMemoryTokenStorage(),
     ),
   );
@@ -200,7 +253,7 @@ void main() {
     await tester.tap(find.text('상세보기'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Cinema Archive'), findsOneWidget);
+    expect(find.text('영화 상세'), findsOneWidget);
     expect(find.text('별빛 아래 우리'), findsOneWidget);
     expect(find.byType(NavigationBar), findsNothing);
 
@@ -236,12 +289,12 @@ void main() {
     await tester.tap(find.text('도시의 밤'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Cinema Archive'), findsOneWidget);
+    expect(find.text('영화 상세'), findsOneWidget);
     expect(find.textContaining('TMDB #2'), findsOneWidget);
 
     await tester.tap(find.byIcon(Icons.arrow_back));
     await tester.pumpAndSettle();
-    expect(find.byType(GridView), findsOneWidget);
+    expect(find.byType(MovieResultCard), findsWidgets);
   });
 
   testWidgets('장르 Chip을 누르면 목록이 갱신된다', (tester) async {
@@ -252,9 +305,7 @@ void main() {
 
     expect(find.text('별빛 아래 우리'), findsOneWidget);
     expect(
-      tester
-          .widget<ChoiceChip>(find.widgetWithText(ChoiceChip, '액션'))
-          .selected,
+      tester.widget<ChoiceChip>(find.widgetWithText(ChoiceChip, '액션')).selected,
       isTrue,
     );
 
@@ -274,9 +325,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(
-      tester
-          .widget<ChoiceChip>(find.widgetWithText(ChoiceChip, '액션'))
-          .selected,
+      tester.widget<ChoiceChip>(find.widgetWithText(ChoiceChip, '액션')).selected,
       isTrue,
     );
   });
@@ -299,12 +348,12 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('즐겨찾기'));
-    await tester.pump();
+    await tester.pumpAndSettle();
     expect(find.text('즐겨찾기에 추가했습니다.'), findsOneWidget);
     expect(find.byIcon(Icons.bookmark), findsOneWidget);
 
     await tester.tap(find.text('즐겨찾기'));
-    await tester.pump();
+    await tester.pumpAndSettle();
     expect(find.text('즐겨찾기에서 삭제했습니다.'), findsOneWidget);
     expect(find.byIcon(Icons.bookmark_border), findsOneWidget);
   });
@@ -337,7 +386,7 @@ void main() {
     await tester.tap(find.widgetWithText(ElevatedButton, '확인'));
     await tester.pumpAndSettle();
     expect(find.byType(AlertDialog), findsNothing);
-    expect(find.textContaining('평점을 등록했습니다'), findsOneWidget);
+    expect(find.textContaining('평점을 저장했습니다'), findsOneWidget);
   });
 
   testWidgets('비로그인 상태에서 보호 화면은 로그인으로 보낸다', (tester) async {

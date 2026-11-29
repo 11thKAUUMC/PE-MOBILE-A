@@ -7,8 +7,7 @@ import 'package:movielog/data/services/tmdb_movie_service.dart';
 enum FakeTmdbLoadMode { success, empty, failure }
 
 class FakeTmdbMovieService extends TmdbMovieService {
-  FakeTmdbMovieService({this.mode = FakeTmdbLoadMode.success})
-    : super(Dio());
+  FakeTmdbMovieService({this.mode = FakeTmdbLoadMode.success}) : super(Dio());
 
   FakeTmdbLoadMode mode;
 
@@ -45,7 +44,7 @@ class FakeTmdbMovieService extends TmdbMovieService {
   @override
   Future<TmdbMoviePageDto> fetchPopular({int page = 1}) async {
     await Future<void>.delayed(const Duration(milliseconds: 10));
-    return _page();
+    return _page(page);
   }
 
   @override
@@ -54,7 +53,16 @@ class FakeTmdbMovieService extends TmdbMovieService {
     String? withGenres,
   }) async {
     await Future<void>.delayed(const Duration(milliseconds: 10));
-    return _page();
+    return _page(page);
+  }
+
+  @override
+  Future<TmdbMoviePageDto> searchMovies({
+    required int page,
+    required String query,
+  }) async {
+    await Future<void>.delayed(const Duration(milliseconds: 10));
+    return _page(page);
   }
 
   @override
@@ -70,7 +78,9 @@ class FakeTmdbMovieService extends TmdbMovieService {
   Future<TmdbMovieDto> fetchMovieDetail(int movieId) async {
     await Future<void>.delayed(const Duration(milliseconds: 10));
     if (mode == FakeTmdbLoadMode.failure) {
-      throw DioException(requestOptions: RequestOptions(path: '/movie/$movieId'));
+      throw DioException(
+        requestOptions: RequestOptions(path: '/movie/$movieId'),
+      );
     }
     return sampleMovies.firstWhere(
       (movie) => movie.id == movieId,
@@ -95,7 +105,7 @@ class FakeTmdbMovieService extends TmdbMovieService {
     }
   }
 
-  TmdbMoviePageDto _page() {
+  TmdbMoviePageDto _page([int page = 1]) {
     if (mode == FakeTmdbLoadMode.failure) {
       throw DioException(requestOptions: RequestOptions(path: '/discover'));
     }
@@ -103,7 +113,7 @@ class FakeTmdbMovieService extends TmdbMovieService {
         ? const <TmdbMovieDto>[]
         : sampleMovies;
     return TmdbMoviePageDto(
-      page: 1,
+      page: page,
       results: results,
       totalPages: 1,
       totalResults: results.length,

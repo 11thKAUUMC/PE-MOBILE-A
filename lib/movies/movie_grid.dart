@@ -4,7 +4,13 @@ import '../data/models/tmdb_movie_dto.dart';
 import '../widgets/movie_card.dart';
 
 class MovieGrid extends StatelessWidget {
-  const MovieGrid({super.key, required this.movies});
+  const MovieGrid({
+    super.key,
+    required this.movies,
+    this.controller,
+    this.footer,
+    this.onMovieTap,
+  });
 
   static const _crossAxisCount = 2;
   static const _horizontalPadding = 16.0;
@@ -36,17 +42,33 @@ class MovieGrid extends StatelessWidget {
   }
 
   final List<TmdbMovieDto> movies;
+  final ScrollController? controller;
+  final Widget? footer;
+  final void Function(TmdbMovieDto movie)? onMovieTap;
 
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        return GridView.builder(
+        return CustomScrollView(
+          controller: controller,
           physics: const AlwaysScrollableScrollPhysics(),
-          padding: padding,
-          itemCount: movies.length,
-          gridDelegate: gridDelegate(constraints.maxWidth),
-          itemBuilder: (context, index) => MovieCard(movie: movies[index]),
+          slivers: [
+            SliverPadding(
+              padding: padding,
+              sliver: SliverGrid(
+                gridDelegate: gridDelegate(constraints.maxWidth),
+                delegate: SliverChildBuilderDelegate((context, index) {
+                  final movie = movies[index];
+                  return MovieCard(
+                    movie: movie,
+                    onTap: onMovieTap == null ? null : () => onMovieTap!(movie),
+                  );
+                }, childCount: movies.length),
+              ),
+            ),
+            if (footer != null) SliverToBoxAdapter(child: footer),
+          ],
         );
       },
     );
