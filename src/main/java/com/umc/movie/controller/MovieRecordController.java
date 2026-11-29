@@ -1,5 +1,6 @@
 package com.umc.movie.controller;
 
+import com.umc.movie.config.SwaggerConfig;
 import com.umc.movie.dto.ApiResponse;
 import com.umc.movie.dto.CreateMovieRecordRequest;
 import com.umc.movie.dto.MovieRecordResponse;
@@ -19,8 +20,8 @@ import org.springframework.web.bind.annotation.RequestAttribute;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
-@Tag(name = "MovieRecord", description = "영화 기록 API (평점+즐겨찾기 트랜잭션, JWT 필요)")
-@SecurityRequirement(name = "bearerAuth")
+@Tag(name = "영화기록", description = "평점과 즐겨찾기를 한 트랜잭션으로 저장하는 API")
+@SecurityRequirement(name = SwaggerConfig.BEARER_AUTH)
 @RestController
 @RequiredArgsConstructor
 public class MovieRecordController {
