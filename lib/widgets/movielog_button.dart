@@ -9,12 +9,14 @@ class MovieLogButton extends StatelessWidget {
     required this.onPressed,
     this.isLoading = false,
     this.width,
+    this.borderRadius = 12,
   });
 
   final String label;
   final VoidCallback? onPressed;
   final bool isLoading;
   final double? width;
+  final double borderRadius;
 
   bool get _disabled => isLoading || onPressed == null;
 
@@ -30,7 +32,7 @@ class MovieLogButton extends StatelessWidget {
           disabledBackgroundColor: AppColors.gray,
           foregroundColor: AppColors.white,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(borderRadius),
           ),
         ),
         child: isLoading

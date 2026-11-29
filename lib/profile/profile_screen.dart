@@ -51,9 +51,7 @@ class ProfileScreen extends StatelessWidget {
           ),
         ],
       ),
-      body: SafeArea(
-        child: _buildBody(context, auth, member, memberStatus),
-      ),
+      body: SafeArea(child: _buildBody(context, auth, member, memberStatus)),
     );
   }
 
@@ -126,6 +124,15 @@ class ProfileScreen extends StatelessWidget {
             ),
             trailing: const Icon(Icons.chevron_right),
             onTap: () => context.push('/my/ratings'),
+          ),
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            title: Text(
+              '내 즐겨찾기',
+              style: AppTextStyles.bodyMedium.copyWith(color: AppColors.black),
+            ),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.push('/my/favorites'),
           ),
         ],
       ),

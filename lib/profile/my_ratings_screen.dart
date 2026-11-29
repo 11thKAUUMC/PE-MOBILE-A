@@ -26,9 +26,7 @@ class MyRatingsScreen extends StatelessWidget {
             appBar: CommonAppBar(
               title: '내가 등록한 평점',
               centerTitle: true,
-              onBack: viewModel.isDeletingSelected
-                  ? null
-                  : () => context.pop(),
+              onBack: viewModel.isDeletingSelected ? null : () => context.pop(),
               actions: [
                 if (viewModel.status == MyRatingsLoadStatus.success ||
                     viewModel.status == MyRatingsLoadStatus.empty)
@@ -91,7 +89,8 @@ class MyRatingsScreen extends StatelessWidget {
                             label:
                                 '선택한 ${viewModel.selectedRatingIds.length}개 삭제',
                             width: double.infinity,
-                            onPressed: viewModel.selectedRatingIds.isEmpty ||
+                            onPressed:
+                                viewModel.selectedRatingIds.isEmpty ||
                                     viewModel.isDeletingSelected
                                 ? null
                                 : () => onDeleteSelectedPressed(context),
@@ -110,8 +109,9 @@ class MyRatingsScreen extends StatelessWidget {
 
   Widget _buildBody(BuildContext context, MyRatingsViewModel viewModel) {
     return switch (viewModel.status) {
-      MyRatingsLoadStatus.idle || MyRatingsLoadStatus.loading =>
-        const Center(child: CircularProgressIndicator()),
+      MyRatingsLoadStatus.idle || MyRatingsLoadStatus.loading => const Center(
+        child: CircularProgressIndicator(),
+      ),
       MyRatingsLoadStatus.empty => const _EmptyState(),
       MyRatingsLoadStatus.error => _ErrorState(
         message: viewModel.message ?? '평점을 불러오지 못했습니다.',
@@ -134,11 +134,12 @@ Future<void> onEditPressed(BuildContext context, RatingDto rating) async {
     builder: (_) => RatingDialog(
       initialScore: rating.score,
       initialComment: rating.comment,
-      onSubmit: (score, comment) => context.read<MyRatingsViewModel>().updateRating(
-        ratingId: rating.ratingId,
-        score: score,
-        comment: comment,
-      ),
+      onSubmit: (score, comment, _) =>
+          context.read<MyRatingsViewModel>().updateRating(
+            ratingId: rating.ratingId,
+            score: score,
+            comment: comment,
+          ),
     ),
   );
 
@@ -182,9 +183,8 @@ Future<void> onDeleteSelectedPressed(BuildContext context) async {
   await viewModel.deleteSelectedRatings();
   if (!context.mounted) return;
   if (viewModel.message != null && viewModel.message!.contains('삭제하지')) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(viewModel.message!)),
-    );
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(viewModel.message!)));
   }
 }
 
@@ -369,10 +369,7 @@ class _RatingCard extends StatelessWidget {
               children: [
                 Text(title, style: AppTextStyles.titleMedium),
                 const SizedBox(height: 4),
-                Text(
-                  '영화 ID ${rating.movieId}',
-                  style: AppTextStyles.bodySmall,
-                ),
+                Text('영화 ID ${rating.movieId}', style: AppTextStyles.bodySmall),
                 const SizedBox(height: 8),
                 Text('${rating.score}점', style: AppTextStyles.bodyMedium),
                 if (comment != null && comment.isNotEmpty) ...[
