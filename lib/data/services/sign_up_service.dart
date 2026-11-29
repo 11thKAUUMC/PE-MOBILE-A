@@ -14,14 +14,14 @@ class SignUpService {
   Future<bool> _check(String field, String value) => movieLogRequest(() async {
     final encoded = Uri.encodeComponent(value.trim());
     final response = await _dio.get<Map<String, dynamic>>(
-      '/v6/members/$field/$encoded',
+      '/v8/members/$field/$encoded',
     );
     return CheckResult.fromJson(response.data!).available;
   });
 
   Future<SignUpResult> signUp(CreateMemberRequest request) =>
       movieLogRequest(() async {
-        final response = await _dio.post('/v6/members', data: request.toJson());
+        final response = await _dio.post('/v8/members', data: request.toJson());
         final result = readMovieLogResult(
           response,
           201,

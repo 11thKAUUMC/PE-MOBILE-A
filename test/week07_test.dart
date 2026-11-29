@@ -7,6 +7,9 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:movielog/router/app_router.dart';
+import 'package:movielog/core/session/auth_session_bridge.dart';
+import 'package:movielog/data/services/favorite_api_service.dart';
+import 'package:movielog/data/services/movie_record_api_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:provider/provider.dart';
 import 'package:movielog/data/models/tmdb_movie_dto.dart';
@@ -94,12 +97,12 @@ class _Workbook {
             'message': message,
             'result': result,
           };
-          if (path.startsWith('/v6/members/nickname/') ||
-              path.startsWith('/v6/members/email/')) {
+          if (path.startsWith('/v8/members/nickname/') ||
+              path.startsWith('/v8/members/email/')) {
             reply(200, {'available': true});
             return;
           }
-          if (path == '/v6/members' && method == 'POST') {
+          if (path == '/v8/members' && method == 'POST') {
             final data = request.data as Map<String, dynamic>;
             if (signupStatus == 201) {
               await Future<void>.delayed(const Duration(milliseconds: 350));
@@ -124,7 +127,7 @@ class _Workbook {
             );
             return;
           }
-          if (path == '/v7/auth/login') {
+          if (path == '/v8/auth/login') {
             reply(
               200,
               wrapper(200, '로그인 완료', {
@@ -134,7 +137,7 @@ class _Workbook {
             );
             return;
           }
-          if (path == '/v7/members/me') {
+          if (path == '/v8/members/me') {
             reply(
               200,
               wrapper(200, '조회 완료', {
@@ -145,14 +148,18 @@ class _Workbook {
             );
             return;
           }
-          expect(path, startsWith('/v7/ratings'));
+          if (path.startsWith('/v8/favorites/')) {
+            reply(200, wrapper(200, '조회 완료', {'isFavorite': true}));
+            return;
+          }
+          expect(path, startsWith('/v8/ratings'));
           switch (method) {
             case 'POST':
               final data = request.data as Map<String, dynamic>;
               expect(data, isNot(contains('memberId')));
               expect(data['score'], isA<int>());
               if (failCreate) {
-                reply(409, wrapper(409, '중복', null, 'RATING409_1'));
+                reply(400, wrapper(400, '입력값을 확인해 주세요.', null, 'COMMON400'));
               } else {
                 addRow(
                   data['movieId'] == 550
@@ -164,7 +171,7 @@ class _Workbook {
                   data['score'] as int,
                   data['comment'] as String?,
                 );
-                reply(201, wrapper(201, '평점을 등록했습니다.', rows.values.last));
+                reply(201, wrapper(201, '평점을 저장했습니다.', rows.values.last));
               }
             case 'PATCH':
               final id = int.parse(path.split('/').last);
@@ -275,6 +282,9 @@ void main() {
             ChangeNotifierProvider.value(value: ratings),
             Provider<TmdbMovieService>(create: (_) => _Movies()),
             ChangeNotifierProvider.value(value: session),
+            ChangeNotifierProvider(create: (_) => AuthSessionBridge(session)),
+            Provider(create: (_) => FavoriteApiService(workbook.dio)),
+            Provider(create: (_) => MovieRecordApiService(workbook.dio)),
           ],
           child: MaterialApp.router(
             debugShowCheckedModeBanner: false,
@@ -400,7 +410,7 @@ void main() {
     await capture('06-rating-dialog-ready');
     await tap('확인');
     await settle();
-    expect(find.text('이미 평점을 남긴 영화예요. 기존 기록을 확인해 주세요.'), findsWidgets);
+    expect(find.text('입력값을 확인해 주세요.'), findsOneWidget);
     expect(
       tester.widget<TextField>(find.byType(TextField).last).controller!.text,
       '다시 봐도 좋아요',
@@ -409,7 +419,7 @@ void main() {
     workbook.failCreate = false;
     await tap('확인');
     await settle();
-    expect(find.text('평점을 등록했습니다.'), findsOneWidget);
+    expect(find.text('평점을 저장했습니다.'), findsOneWidget);
     await capture('08-create-success');
     router.go('/my');
     await settle();
@@ -506,7 +516,7 @@ void main() {
     await capture('22-multi-partial');
     expect(
       workbook.calls
-          .where((call) => call.startsWith('GET /v7/members/me'))
+          .where((call) => call.startsWith('GET /v8/members/me'))
           .length,
       1,
     );

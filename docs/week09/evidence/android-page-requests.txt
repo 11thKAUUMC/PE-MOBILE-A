@@ -1,0 +1,26 @@
+11-29 08:23:52.153  6853  6853 I flutter : [TMDB 요청] GET /3/discover/movie page=1
+11-29 08:23:52.734  6853  6853 I flutter : [TMDB 응답] 200 GET /3/discover/movie page=1
+11-29 08:24:03.191  6853  6853 I flutter : [TMDB 요청] GET /3/discover/movie page=2
+11-29 08:24:03.228  6853  6853 I flutter : [TMDB 오류] GET /3/discover/movie page=2 status=null type=connectionError
+11-29 08:24:10.268  6853  6853 I flutter : [TMDB 요청] GET /3/discover/movie page=2
+11-29 08:24:10.996  6853  6853 I flutter : [TMDB 응답] 200 GET /3/discover/movie page=2
+11-29 08:24:22.570  6853  6853 I flutter : [TMDB 요청] GET /3/discover/movie page=3
+11-29 08:24:23.797  6853  6853 I flutter : [TMDB 응답] 200 GET /3/discover/movie page=3
+11-29 08:24:35.231  6853  6853 I flutter : [TMDB 요청] GET /3/search/movie page=1
+11-29 08:24:36.198  6853  6853 I flutter : [TMDB 응답] 200 GET /3/search/movie page=1
+11-29 08:24:53.404  6853  6853 I flutter : [TMDB 요청] GET /3/search/movie page=1
+11-29 08:24:54.399  6853  6853 I flutter : [TMDB 응답] 200 GET /3/search/movie page=1
+11-29 08:25:05.421  6853  6853 I flutter : [TMDB 요청] GET /3/search/movie page=1
+11-29 08:25:05.450  6853  6853 I flutter : [TMDB 오류] GET /3/search/movie page=1 status=null type=connectionError
+11-29 08:25:14.310  6853  6853 I flutter : [TMDB 요청] GET /3/search/movie page=1
+11-29 08:25:14.868  6853  6853 I flutter : [TMDB 응답] 200 GET /3/search/movie page=1
+11-29 08:28:52.574  6853  6853 I flutter : [TMDB 요청] GET /3/discover/movie page=1
+11-29 08:28:53.076  6853  6853 I flutter : [TMDB 응답] 200 GET /3/discover/movie page=1
+11-29 08:29:02.657  6853  6853 I flutter : [TMDB 요청] GET /3/discover/movie page=2
+11-29 08:29:03.590  6853  6853 I flutter : [TMDB 응답] 200 GET /3/discover/movie page=2
+11-29 08:29:16.713  6853  6853 I flutter : [TMDB 요청] GET /3/discover/movie page=3
+11-29 08:29:17.218  6853  6853 I flutter : [TMDB 응답] 200 GET /3/discover/movie page=3
+11-29 08:29:24.916  6853  6853 I flutter : [TMDB 요청] GET /3/search/movie page=1
+11-29 08:29:26.024  6853  6853 I flutter : [TMDB 응답] 200 GET /3/search/movie page=1
+11-29 08:29:37.672  6853  6853 I flutter : [TMDB 요청] GET /3/search/movie page=2
+11-29 08:29:38.517  6853  6853 I flutter : [TMDB 응답] 200 GET /3/search/movie page=2

@@ -9,12 +9,12 @@ class RatingApiService {
 
   final Dio _publicDio;
   final Dio _authDio;
-  static const _path = '/v7/ratings';
+  static const _path = '/v8/ratings';
 
   Future<List<RatingDto>> fetchPublicRatings(int memberId) =>
       movieLogRequest(() async {
         final response = await _publicDio.get<List<dynamic>>(
-          '/v7/members/$memberId/ratings',
+          '/v8/members/$memberId/ratings',
         );
         return response.data!
             .map((item) => RatingDto.fromJson(item as Map<String, dynamic>))

@@ -1,0 +1,29 @@
+POST /v8/members -> 201 COMMON201
+POST /v8/members -> 201 COMMON201
+POST /v8/auth/login -> 200 COMMON200
+POST /v8/auth/login -> 200 COMMON200
+GET /v8/favorites -> 401 AUTH401_2
+GET /v8/favorites -> 401 AUTH401_3
+GET /v8/favorites -> 200 COMMON200
+GET /v8/favorites/550 -> 200 COMMON200
+POST /v8/favorites -> 201 COMMON201
+POST /v8/favorites -> 409 FAVORITE409_1
+GET /v8/favorites/550 -> 200 COMMON200
+GET /v8/favorites -> 200 COMMON200
+GET /v8/favorites -> 200 COMMON200
+DELETE /v8/favorites/550 -> 200 COMMON200
+DELETE /v8/favorites/550 -> 404 FAVORITE404_1
+GET /v8/favorites/550 -> 200 COMMON200
+POST /v8/movie-records -> 201 COMMON201
+DELETE /v8/ratings/8 -> 200 COMMON200
+DELETE /v8/favorites/155 -> 200 COMMON200
+POST /v8/movie-records -> 201 COMMON201
+DELETE /v8/ratings/9 -> 200 COMMON200
+POST /v8/favorites -> 201 COMMON201
+POST /v8/favorites -> 201 COMMON201
+TMDB /discover/movie page=1 -> 200
+TMDB /discover/movie page=2 -> 200
+TMDB /search/movie page=1 -> 200
+TMDB /movie/550 -> 200
+TMDB /movie/999999999 -> 404
+PASS: favorites CRUD, duplicate/missing, account isolation, movie records, TMDB

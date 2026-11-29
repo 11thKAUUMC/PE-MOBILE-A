@@ -8,12 +8,14 @@ class TmdbPosterImage extends StatelessWidget {
     this.height = double.infinity,
     this.fit = BoxFit.cover,
     this.placeholder,
+    this.imageSize = 'w500',
   });
   final String? posterPath;
   final double width;
   final double height;
   final BoxFit fit;
   final Widget? placeholder;
+  final String imageSize;
   @override
   Widget build(BuildContext context) {
     Widget fallback() =>
@@ -34,7 +36,7 @@ class TmdbPosterImage extends StatelessWidget {
         );
     if (posterPath == null || posterPath!.isEmpty) return fallback();
     return Image.network(
-      'https://image.tmdb.org/t/p/w500$posterPath',
+      'https://image.tmdb.org/t/p/$imageSize$posterPath',
       width: width,
       height: height,
       fit: fit,

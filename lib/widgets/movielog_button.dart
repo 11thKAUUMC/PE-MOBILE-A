@@ -11,6 +11,7 @@ class MovieLogButton extends StatelessWidget {
     this.width,
     this.disabledColor = AppColors.gray,
     this.radius = 12,
+    this.color = AppColors.violet,
   });
 
   final String label;
@@ -19,6 +20,7 @@ class MovieLogButton extends StatelessWidget {
   final double? width;
   final Color disabledColor;
   final double radius;
+  final Color color;
 
   bool get _disabled => isLoading || onPressed == null;
 
@@ -30,7 +32,7 @@ class MovieLogButton extends StatelessWidget {
       child: ElevatedButton(
         onPressed: _disabled ? null : onPressed,
         style: ElevatedButton.styleFrom(
-          backgroundColor: AppColors.violet,
+          backgroundColor: color,
           disabledBackgroundColor: isLoading ? AppColors.gray : disabledColor,
           disabledForegroundColor: AppColors.white,
           elevation: 0,

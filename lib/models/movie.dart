@@ -10,10 +10,12 @@ class Movie {
     required this.synopsis,
     required this.tags,
     this.posterPath,
+    this.backdropPath,
     this.isTmdb = false,
   });
 
   final String? posterPath;
+  final String? backdropPath;
   final bool isTmdb;
   final int id;
   final String title;

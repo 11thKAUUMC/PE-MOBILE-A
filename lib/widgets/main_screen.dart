@@ -6,6 +6,7 @@ import '../view_models/auth_view_model.dart';
 
 import '../theme/app_colors.dart';
 import '../theme/week06_style.dart';
+import '../theme/week09_style.dart';
 
 class MainScreen extends StatefulWidget {
   const MainScreen({
@@ -32,6 +33,52 @@ class _MainScreenState extends State<MainScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (widget.currentIndex == 1) {
+      return Scaffold(
+        body: widget.child,
+        bottomNavigationBar: Material(
+          color: Colors.white,
+          child: SafeArea(
+            top: false,
+            child: SizedBox(
+              height: 64,
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (final (label, path) in [
+                    ('홈', '/home'),
+                    ('영화', '/movies'),
+                    ('마이', '/my'),
+                  ])
+                    Expanded(
+                      child: Semantics(
+                        selected: path == '/movies',
+                        child: InkWell(
+                          onTap: () => context.go(path),
+                          child: Align(
+                            alignment: const Alignment(0, .2),
+                            child: Text(
+                              label,
+                              style: Week06Style.text(
+                                14,
+                                color: path == '/movies'
+                                    ? Week09Style.accent
+                                    : Week06Style.muted,
+                                weight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
     final isProfile = widget.currentIndex == 2;
     final navigation = NavigationBar(
       height: isProfile ? 64 : null,

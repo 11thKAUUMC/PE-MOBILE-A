@@ -11,9 +11,6 @@ class ProfileHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final date = member.createdAt.toLocal();
-    final month = date.month.toString().padLeft(2, '0');
-    final day = date.day.toString().padLeft(2, '0');
     return Column(
       children: [
         Container(
@@ -36,12 +33,7 @@ class ProfileHeader extends StatelessWidget {
           member.nickname,
           style: Week06Style.text(20, weight: FontWeight.w700),
         ),
-        const SizedBox(height: 6),
-        Text(
-          '${date.year}.$month.$day 가입',
-          style: Week06Style.text(12, color: Week06Style.muted),
-        ),
-        const SizedBox(height: 4),
+        const SizedBox(height: 14),
         Text(
           member.email,
           style: Week06Style.text(14, color: Week06Style.muted),
