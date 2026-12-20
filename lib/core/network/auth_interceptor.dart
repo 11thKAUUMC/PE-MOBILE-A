@@ -10,25 +10,23 @@ class AuthInterceptor extends Interceptor {
   // 보호 요청(JWT를 붙일 요청)인지 판단합니다.
   bool _isProtected(RequestOptions options) {
     // MovieLog 서버가 아닌 곳(TMDB 등)에는 JWT를 붙이지 않습니다.
-    if (options.uri.host != 'workbook.devnoco.com') return false;
+    if (options.uri.host != '54.206.28.131') return false;
     final path = options.uri.path;
     final method = options.method.toUpperCase();
 
-    // 8주차의 /v7 경로를 /v8로 바꿉니다. 로그인·회원가입·중복 확인은 보호 요청이 아닙니다.
-    final w8Protected =
-        path == '/v8/members/me' ||
-        path == '/v8/ratings' ||
-        path.startsWith('/v8/ratings/');
+    // 로그인·회원가입·중복 확인은 보호 요청이 아닙니다.
+    final protectedMember =
+        path == '/members/me' ||
+        path == '/ratings' ||
+        path.startsWith('/ratings/');
 
-    // 이번 주에 새로 생긴 즐겨찾기: 등록(POST)·목록(GET) / 여부 조회(GET)·해제(DELETE)
     final favorites =
-        (path == '/v8/favorites' && (method == 'GET' || method == 'POST')) ||
-        (RegExp(r'^/v8/favorites/[1-9]\d*$').hasMatch(path) &&
+        (path == '/favorites' && (method == 'GET' || method == 'POST')) ||
+        (RegExp(r'^/favorites/[1-9]\d*$').hasMatch(path) &&
             (method == 'GET' || method == 'DELETE'));
-    // 영화 기록 저장(Challenge에서만 사용)
-    final movieRecord = path == '/v8/movie-records' && method == 'POST';
+    final movieRecord = path == '/movie-records' && method == 'POST';
 
-    return w8Protected || favorites || movieRecord;
+    return protectedMember || favorites || movieRecord;
   }
 
   @override

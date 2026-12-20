@@ -10,7 +10,7 @@ class MovieRecordApiService {
 
   Future<MovieRecordResult> create(CreateMovieRecordRequest request) async {
     final response = await _dio.post(
-      '/v8/movie-records',
+      '/movie-records',
       data: request.toJson(),
     );
     final body = CommonResponse<MovieRecordResult>.fromJson(
