@@ -7,7 +7,7 @@ import 'tmdb_logging_interceptor.dart';
 
 BaseOptions _movieLogOptions() {
   return BaseOptions(
-    baseUrl: 'https://workbook.devnoco.com',
+    baseUrl: 'http://54.206.28.131:8080',
     connectTimeout: const Duration(seconds: 10),
     receiveTimeout: const Duration(seconds: 10),
   );
