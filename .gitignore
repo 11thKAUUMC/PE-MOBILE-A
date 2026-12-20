@@ -1,6 +1,9 @@
 HELP.md
 .gradle
 .env
+.env.local
+.env.production
+*.pem
 build/
 !gradle/wrapper/gradle-wrapper.jar
 !**/src/main/**/build/
